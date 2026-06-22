@@ -311,8 +311,8 @@
   .footerTop { flex-direction: column; }
 }
 @media (max-width: 480px) {
-  .hero { grid-template-rows: 72vw auto; }
-  .heroPhotoWrap { height: 72vw; }
+  .hero { grid-template-rows: 122vw auto; }
+  .heroPhotoWrap { height: 122vw; }
   .rogerio, .martins { font-size: 2.8rem; }
   .sobreTitulo, .sectionTitleLight { font-size: 2.2rem; }
   .highlightsGrid { grid-template-columns: 1fr; }
