@@ -275,17 +275,45 @@
   }
   .navOpen a { padding: 0.8rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.07); }
   .hamburger { display: flex; }
-  .hero { grid-template-columns: 1fr; }
-  .heroText { padding: 2rem 6%; order: 2; }
-  .rogerio, .martins { font-size: 3.5rem; }
-  .heroPhotoWrap { order: 1; min-height: 60vw; }
+
+  /* HERO MOBILE — foto em cima, texto centralizado embaixo */
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55vw auto;
+    padding-top: 72px;
+  }
+  .heroPhotoWrap {
+    order: 1;
+    height: 55vw;
+    min-height: unset;
+  }
+  .heroPhotoWrap::before {
+    /* no mobile só escurece levemente em baixo, não à esquerda */
+    background: linear-gradient(to top, var(--secondary) 0%, transparent 40%);
+  }
+  .heroText {
+    order: 2;
+    padding: 1.5rem 6% 2.5rem;
+    align-items: center;
+    text-align: center;
+  }
+  .heroPrecandidato { margin: 0 auto 0.6rem; }
+  .heroEyebrow { margin: 0 auto 1rem; justify-content: center; }
+  .heroTitle { text-align: center; }
+  .heroSlogan { text-align: center; }
+  .heroCtas { justify-content: center; }
+  .heroAvante { justify-content: center; display: none; } /* esconde logo Avante cinza no mobile */
+
+  .rogerio, .martins { font-size: 3.2rem; }
   .sobreInner, .comiteInner { grid-template-columns: 1fr; gap: 2.5rem; }
   .projetosGrid { grid-template-columns: 1fr; }
   .highlightsGrid { grid-template-columns: 1fr 1fr; }
   .footerTop { flex-direction: column; }
 }
 @media (max-width: 480px) {
-  .rogerio, .martins { font-size: 3rem; }
+  .hero { grid-template-rows: 72vw auto; }
+  .heroPhotoWrap { height: 72vw; }
+  .rogerio, .martins { font-size: 2.8rem; }
   .sobreTitulo, .sectionTitleLight { font-size: 2.2rem; }
   .highlightsGrid { grid-template-columns: 1fr; }
 }

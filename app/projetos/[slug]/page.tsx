@@ -268,6 +268,12 @@ export default function ProjetoPage({ params }: { params: { slug: string } }) {
         </aside>
       </div>
 
+      <div className={styles.bottomBack}>
+        <Link href="/" className={styles.bottomBackBtn}>
+          ← Voltar ao site principal
+        </Link>
+      </div>
+
       <footer className={styles.footer}>
         <p>© 2026 — <Link href="/">Professor Rogério Martins</Link> | Pré-candidato a Deputado Estadual · Avante 70 · RJ</p>
         <p style={{ marginTop: '0.4rem' }}>Material produzido e financiado pelo comitê financeiro da campanha.</p>
