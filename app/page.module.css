@@ -280,7 +280,7 @@
   .hero {
     grid-template-columns: 1fr;
     grid-template-rows: 55vw auto;
-    padding-top: 72px;
+    padding-top: 100px;
   }
   .heroPhotoWrap {
     order: 1;
