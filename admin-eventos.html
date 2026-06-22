@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Eventos · Prof. Rogério Martins</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #E8441A; --secondary: #1A3A5C; --teal: #2BBCB0;
+    --bg: #F4F4F4; --white: #fff; --muted: #6B7280;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Barlow', sans-serif; background: var(--bg); color: #1A1A1A; }
+
+  .topbar {
+    background: var(--secondary); padding: 1rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topbar h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 800; color: white; }
+  .topbar span { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+
+  .container { max-width: 860px; margin: 2rem auto; padding: 0 1.5rem; }
+
+  .card {
+    background: var(--white); border-radius: 1rem;
+    padding: 2rem; margin-bottom: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .card h2 {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 800;
+    color: var(--secondary); margin-bottom: 1.5rem;
+    padding-bottom: 0.8rem; border-bottom: 2px solid var(--primary);
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  input {
+    padding: 0.7rem 1rem; border: 2px solid #E5E7EB; border-radius: 0.5rem;
+    font-family: 'Barlow', sans-serif; font-size: 0.95rem; transition: border-color 0.2s;
+  }
+  input:focus { outline: none; border-color: var(--teal); }
+  input::placeholder { color: #C0C4CC; }
+
+  /* Preview do post do Instagram */
+  .preview-wrap {
+    margin-top: 0.8rem; min-height: 60px;
+    background: #F9FAFB; border: 2px dashed #E5E7EB; border-radius: 0.5rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; color: var(--muted);
+    transition: all 0.2s;
+  }
+  .preview-wrap.has-preview {
+    background: #EBF9F8; border-color: var(--teal); border-style: solid;
+  }
+  .preview-inner {
+    display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1rem; width: 100%;
+  }
+  .preview-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .preview-text strong { display: block; font-weight: 600; color: var(--secondary); font-size: 0.9rem; }
+  .preview-text span { font-size: 0.8rem; color: var(--muted); }
+  .preview-ok { color: var(--teal); font-size: 1.2rem; margin-left: auto; flex-shrink: 0; }
+
+  .btn-add {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: var(--primary); color: white;
+    padding: 0.8rem 1.6rem; border-radius: 0.5rem; border: none;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+    transition: opacity 0.2s; margin-top: 1rem;
+  }
+  .btn-add:hover { opacity: 0.88; }
+  .btn-add:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Lista de eventos */
+  .evento-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem; background: var(--bg); border-radius: 0.75rem;
+    margin-bottom: 0.8rem; border-left: 3px solid var(--teal);
+  }
+  .evento-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--secondary); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .evento-info { flex: 1; min-width: 0; }
+  .evento-info strong { display: block; font-weight: 600; color: var(--secondary); font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .evento-info .links { display: flex; gap: 0.8rem; margin-top: 0.3rem; flex-wrap: wrap; }
+  .evento-info .links a { font-size: 0.75rem; color: var(--teal); text-decoration: none; }
+  .evento-info .links a:hover { text-decoration: underline; }
+  .evento-info .links span { font-size: 0.75rem; color: #C0C4CC; font-style: italic; }
+  .btn-remove {
+    background: none; border: none; color: #EF4444; cursor: pointer;
+    font-size: 1.2rem; padding: 0.3rem; transition: opacity 0.2s; flex-shrink: 0;
+  }
+  .btn-remove:hover { opacity: 0.7; }
+  .empty-state { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.9rem; }
+
+  /* JSON Output */
+  .json-box {
+    background: #0d1117; border-radius: 0.75rem; padding: 1.2rem 1.5rem;
+    font-family: 'Courier New', monospace; font-size: 0.82rem; color: #79c0ff;
+    white-space: pre; overflow-x: auto; max-height: 320px; overflow-y: auto;
+    line-height: 1.6;
+  }
+  .json-box .key { color: #ff7b72; }
+  .json-box .str { color: #a5d6ff; }
+  .json-box .num { color: #ffa657; }
+
+  .btn-copy {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: var(--secondary); color: white;
+    padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: none;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 0.95rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+    transition: opacity 0.2s; margin-top: 1rem;
+  }
+  .btn-copy:hover { opacity: 0.85; }
+  .btn-copy.copied { background: var(--teal); }
+
+  .instrucoes {
+    background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 0.75rem;
+    padding: 1.2rem 1.5rem; margin-top: 1.5rem;
+  }
+  .instrucoes h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 800; color: var(--secondary); margin-bottom: 0.8rem; }
+  .instrucoes ol { padding-left: 1.2rem; }
+  .instrucoes li { font-size: 0.875rem; color: #1e40af; line-height: 1.7; }
+  .instrucoes code { background: #DBEAFE; padding: 0.1rem 0.4rem; border-radius: 0.25rem; font-size: 0.8rem; }
+
+  .badge-count {
+    background: var(--primary); color: white;
+    font-size: 0.7rem; font-weight: 800; padding: 0.15rem 0.5rem;
+    border-radius: 2rem; margin-left: 0.5rem;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .container { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>⚡ Admin — Eventos</h1>
+  <span>Prof. Rogério Martins · Campanha 2026</span>
+</div>
+
+<div class="container">
+
+  <!-- ADICIONAR EVENTO -->
+  <div class="card">
+    <h2>➕ Adicionar Evento</h2>
+    <div class="form-row">
+      <div class="form-group full">
+        <label>Link do post no Instagram *</label>
+        <input type="url" id="instaLink" placeholder="https://www.instagram.com/p/XXXXX/"
+          oninput="previewInstagram(this.value)">
+        <div class="preview-wrap" id="instagramPreview">
+          <span>Cole o link do post para visualizar</span>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full">
+        <label>Link do evento (opcional) — ingresso, formulário, endereço no Maps…</label>
+        <input type="url" id="eventoLink" placeholder="https://maps.google.com/... ou https://sympla.com.br/...">
+      </div>
+    </div>
+    <button class="btn-add" id="btnAdd" onclick="adicionarEvento()" disabled>
+      ＋ Adicionar à lista
+    </button>
+  </div>
+
+  <!-- LISTA DE EVENTOS -->
+  <div class="card">
+    <h2>📋 Eventos cadastrados <span id="countBadge" class="badge-count">0</span></h2>
+    <div id="listaEventos">
+      <div class="empty-state">Nenhum evento cadastrado ainda.</div>
+    </div>
+  </div>
+
+  <!-- JSON GERADO -->
+  <div class="card">
+    <h2>📄 eventos.json gerado</h2>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Copie este conteúdo e substitua o arquivo <code style="background:#F3F4F6;padding:0.1rem 0.4rem;border-radius:3px;font-size:0.8rem;">public/eventos.json</code> no seu repositório GitHub.</p>
+    <div class="json-box" id="jsonOutput">[ ]</div>
+    <button class="btn-copy" id="btnCopy" onclick="copiarJSON()">
+      📋 Copiar JSON
+    </button>
+
+    <div class="instrucoes">
+      <h3>Como atualizar o site em 3 passos</h3>
+      <ol>
+        <li>Adicione os eventos acima e copie o JSON gerado</li>
+        <li>Abra o GitHub → seu repositório → <code>public/eventos.json</code> → clique no ✏️ lápis</li>
+        <li>Cole o conteúdo copiado → <strong>Commit changes</strong> → Vercel faz deploy automático em ~30 segundos</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let eventos = JSON.parse(localStorage.getItem('rm_eventos') || '[]');
+  renderLista();
+  renderJSON();
+
+  function extrairCodigoInstagram(url) {
+    // Extrai o código do post de URLs como:
+    // https://www.instagram.com/p/ABC123/
+    // https://www.instagram.com/reel/ABC123/
+    const match = url.match(/instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/);
+    return match ? match[2] : null;
+  }
+
+  function previewInstagram(url) {
+    const preview = document.getElementById('instagramPreview');
+    const btnAdd = document.getElementById('btnAdd');
+    const codigo = extrairCodigoInstagram(url);
+
+    if (!codigo) {
+      preview.className = 'preview-wrap';
+      preview.innerHTML = '<span>Cole o link do post para visualizar</span>';
+      btnAdd.disabled = true;
+      return;
+    }
+
+    preview.className = 'preview-wrap has-preview';
+    preview.innerHTML = `
+      <div class="preview-inner">
+        <div class="preview-icon">📸</div>
+        <div class="preview-text">
+          <strong>Post detectado: ${codigo}</strong>
+          <span>instagram.com/p/${codigo}/ — será exibido com embed no site</span>
+        </div>
+        <div class="preview-ok">✓</div>
+      </div>`;
+    btnAdd.disabled = false;
+  }
+
+  function adicionarEvento() {
+    const instaLink = document.getElementById('instaLink').value.trim();
+    const eventoLink = document.getElementById('eventoLink').value.trim();
+    const codigo = extrairCodigoInstagram(instaLink);
+
+    if (!codigo) {
+      alert('Link do Instagram inválido. Use o formato: https://www.instagram.com/p/XXXXX/');
+      return;
+    }
+
+    const novoEvento = {
+      id: Date.now(),
+      instagram_post: `https://www.instagram.com/p/${codigo}/`,
+      link_evento: eventoLink || ''
+    };
+
+    eventos.unshift(novoEvento); // mais recente primeiro
+    salvar();
+
+    // Limpa os campos
+    document.getElementById('instaLink').value = '';
+    document.getElementById('eventoLink').value = '';
+    document.getElementById('instagramPreview').className = 'preview-wrap';
+    document.getElementById('instagramPreview').innerHTML = '<span>Cole o link do post para visualizar</span>';
+    document.getElementById('btnAdd').disabled = true;
+  }
+
+  function removerEvento(id) {
+    if (!confirm('Remover este evento?')) return;
+    eventos = eventos.filter(e => e.id !== id);
+    salvar();
+  }
+
+  function salvar() {
+    localStorage.setItem('rm_eventos', JSON.stringify(eventos));
+    renderLista();
+    renderJSON();
+  }
+
+  function renderLista() {
+    const container = document.getElementById('listaEventos');
+    document.getElementById('countBadge').textContent = eventos.length;
+
+    if (eventos.length === 0) {
+      container.innerHTML = '<div class="empty-state">Nenhum evento cadastrado ainda.</div>';
+      return;
+    }
+
+    container.innerHTML = eventos.map((ev, i) => {
+      const codigo = extrairCodigoInstagram(ev.instagram_post);
+      return `
+        <div class="evento-item">
+          <div class="evento-num">${i + 1}</div>
+          <div class="evento-info">
+            <strong>📸 Post: ${codigo}</strong>
+            <div class="links">
+              <a href="${ev.instagram_post}" target="_blank">Ver no Instagram ↗</a>
+              ${ev.link_evento
+                ? `<a href="${ev.link_evento}" target="_blank">Link do evento ↗</a>`
+                : `<span>Sem link de evento</span>`}
+            </div>
+          </div>
+          <button class="btn-remove" onclick="removerEvento(${ev.id})" title="Remover">✕</button>
+        </div>`;
+    }).join('');
+  }
+
+  function renderJSON() {
+    const json = eventos.map(ev => ({
+      id: ev.id,
+      instagram_post: ev.instagram_post,
+      link_evento: ev.link_evento || ''
+    }));
+
+    // Syntax highlight simples
+    const raw = JSON.stringify(json, null, 2);
+    const highlighted = raw
+      .replace(/"([^"]+)":/g, '<span class="key">"$1"</span>:')
+      .replace(/: "([^"]*)"/g, ': <span class="str">"$1"</span>')
+      .replace(/: (\d+)/g, ': <span class="num">$1</span>');
+
+    document.getElementById('jsonOutput').innerHTML = highlighted;
+  }
+
+  function copiarJSON() {
+    const json = eventos.map(ev => ({
+      id: ev.id,
+      instagram_post: ev.instagram_post,
+      link_evento: ev.link_evento || ''
+    }));
+
+    navigator.clipboard.writeText(JSON.stringify(json, null, 2)).then(() => {
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = '✓ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '📋 Copiar JSON';
+        btn.classList.remove('copied');
+      }, 2500);
+    });
+  }
+</script>
+</body>
+</html>
